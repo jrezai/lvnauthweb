@@ -1,0 +1,88 @@
+"""
+MIT License
+
+Copyright (c) 2025 Jobin Rezai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+"""
+
+from typing import Dict
+
+
+def run_custom_script(vn_name: str,
+                      license_key: str,
+                      episode: str,
+                      command_name: str,
+                      web_script: str,
+                      vn_data: Dict) -> str | None:
+    """
+    Arguments:
+
+    - vn_name: the name of the visual novel name that the license key is for.
+
+    - license_key: the unique license key for the visual novel name (per user).
+
+    - episode: the episode name or episode number.
+
+    - command_name: the action purpose (command) of the request.
+      This is specific to the visual novel. Example 'get score' or 
+      'save answer'
+      Those are just examples; a command can be any action specified by the
+      visual novel author.
+
+    - web_script: if an LVNAuth was generated in plpgsql (PostgreSQL), then 
+      this variable will contain a value (most likely an LVNAuth script).
+      Otherwise, it will be None.
+
+    - vn_data: specific data that was passed in to the <remote> command in LVNAuth.
+      Example:
+      <remote: get score, team name=blue team>
+      In the line above, 'get score' is the command name.
+      The specific data is {'Team Name':'blue team'} (as a Dict).
+
+    return: an LVNAuth script (str) or None
+    """
+    
+    try:
+    
+        lvnauth_script = None
+    
+        if command_name == "get sunny day scene script":
+            lvnauth_script = """<load_background: sunny day>
+<load_object: beach ball>
+    """
+        elif command_name == "get the current weather":
+    
+            character_name = vn_data.get("name")
+    
+            temp_units = vn_data.get("units")
+            if temp_units == "celcius":
+                temperature = 23
+            else:
+                temperature = 73.4
+    
+                lvnauth_script = f"""<character_show: {character_name}_normal>
+The current weather is {temperature} degrees {temp_units}"""
+
+    except Exception:
+        return "error-script"
+
+    else:
+        # No exception has occurred.
+        return lvnauth_script
